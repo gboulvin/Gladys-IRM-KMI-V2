@@ -13,18 +13,22 @@ const DEFAULT_TIMEOUT_MS = 20_000;
 const COORDINATE_DECIMALS = 6;
 const USER_AGENT = 'gladys-meteo-benelux (+https://github.com/gboulvin/Gladys-IRM-KMI-V2)';
 
+// Built once: each Intl.DateTimeFormat holds native memory the GC does not
+// see, so creating one per call makes the container grow until it is killed.
+const BRUSSELS_DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Brussels',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
 /**
  * @description Formate une date dans le fuseau de Bruxelles pour la signature.
  * @param {Date} [date] - Date à utiliser, utile aux tests.
  * @returns {string} Une date sous la forme DD/MM/YYYY.
  */
 function formatBrusselsDate(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Brussels',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).formatToParts(date);
+  const parts = BRUSSELS_DATE_FORMAT.formatToParts(date);
   const read = (type) => parts.find((part) => part.type === type)?.value;
   return `${read('day')}/${read('month')}/${read('year')}`;
 }
