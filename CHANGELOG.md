@@ -6,6 +6,8 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-26
+
 ### Security
 
 - Runtime dependency `ws` updated to 8.23.4 (GHSA-37g9-w4hg-h9qr: memory exhaustion through unbounded automatic pong replies).
@@ -73,7 +75,8 @@ project uses [semantic versioning](https://semver.org/).
 
 - Update the integration for Gladys 4.86 (catalog `categories`).
 
-[Unreleased]: https://github.com/gboulvin/Gladys-IRM-KMI-V2/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/gboulvin/Gladys-IRM-KMI-V2/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/gboulvin/Gladys-IRM-KMI-V2/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/gboulvin/Gladys-IRM-KMI-V2/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/gboulvin/Gladys-IRM-KMI-V2/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/gboulvin/Gladys-IRM-KMI-V2/compare/v1.1.0...v1.1.1
