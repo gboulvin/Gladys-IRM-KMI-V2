@@ -6,6 +6,10 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Memory growth: date formatters are now built once and reused instead of at every call.
+
 ## [1.2.1] - 2026-12-24
 
 ### Security

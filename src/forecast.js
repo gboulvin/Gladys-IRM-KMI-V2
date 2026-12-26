@@ -78,18 +78,47 @@ function convertPrecipitation(millimeters, units) {
   return units === 'us' ? Math.round((millimeters / 25.4) * 100) / 100 : millimeters;
 }
 
+// Formatters are built once and reused: each Intl.DateTimeFormat holds native
+// memory the GC does not see, so creating one per call makes the container
+// grow until it is killed.
+const DAY_KEY_FORMAT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BRUSSELS_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const offsetFormats = new Map();
+
+/**
+ * @description Formateur des parties de date d’un fuseau, mis en cache par fuseau.
+ * @param {string} timeZone - Fuseau IANA.
+ * @returns {Intl.DateTimeFormat} Formateur réutilisable.
+ */
+function offsetFormat(timeZone) {
+  let format = offsetFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    offsetFormats.set(timeZone, format);
+  }
+  return format;
+}
+
 /**
  * @description Produit une clé YYYY-MM-DD dans le fuseau de Bruxelles.
  * @param {Date} date - Date à convertir.
  * @returns {string} Clé de jour locale.
  */
 function dayKey(date) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: BRUSSELS_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
+  return DAY_KEY_FORMAT.format(date);
 }
 
 /**
@@ -111,16 +140,7 @@ function addDays(key, days) {
  * @returns {number} Décalage UTC.
  */
 function timeZoneOffset(date, timeZone) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(date);
+  const parts = offsetFormat(timeZone).formatToParts(date);
   const read = (type) => Number(parts.find((part) => part.type === type)?.value);
   return (
     Date.UTC(
